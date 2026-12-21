@@ -1,0 +1,5 @@
+# Local publishing workspace and generated archives
+/.sites/
+.DS_Store
+.env
+.env.*

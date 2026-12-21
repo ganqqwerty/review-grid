@@ -1,5 +1,9 @@
 # Review Grid
 
+Review nine language cards at once. Pick the easiest words first and leave the others on screen while you think. Each grade uncovers part of a picture. Finish the board to see the polar bear come to life.
+
+[Try Review Grid](https://review-grid.ganqturgon.chatgpt.site/) with 45 German travel cards. You can also connect Anki Desktop on the same computer. The app runs in your browser and sends grades directly to AnkiConnect.
+
 ## Review your Anki cards
 
 1. Open Anki Desktop with [AnkiConnect](https://ankiweb.net/shared/info/2055492159) installed. Leave Anki on the deck list.
