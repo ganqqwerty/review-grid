@@ -12,6 +12,8 @@
   <script defer src="cards.js"></script>
   <script defer src="words.js"></script>
   <script defer src="effects.js"></script>
+  <script defer src="stage.js"></script>
+  <script defer src="fire.js"></script>
   <script defer src="journey.js"></script>
 </head>
 <body data-mode="hover">
@@ -19,6 +21,7 @@
     <div class="wrap top">
       <div class="brand"><img src="media/mark.svg" alt="">Review Grid</div>
       <div class="tools">
+        <button id="previews" title="Preview the three bear scenes"><i data-icon="film"></i>Bear scenes</button>
         <button id="help" aria-label="Shortcuts" title="Shortcuts (?)"><i data-icon="keyboard"></i><span>Shortcuts</span></button>
         <button id="settings" aria-label="Review settings" title="Review settings"><i data-icon="sliders-horizontal"></i></button>
       </div>
@@ -33,16 +36,7 @@
         <span id="count"></span>
       </div>
       <div id="streak" role="status">
-        <svg class="flame" viewBox="0 0 40 46" aria-hidden="true">
-          <defs>
-            <linearGradient id="heat" x1=".2" y1=".95" x2=".7" y2=".1">
-              <stop stop-color="var(--base)"/><stop offset="1" stop-color="var(--tip)"/>
-            </linearGradient>
-          </defs>
-          <path fill="url(#heat)" d="M19 44C5 43 0 31 6 20c2-4 3-6 3-9 5 3 6 8 6 8 5-6 7-11 5-18 8 4 13 12 12 20 2-1 3-3 4-5 6 16-1 28-17 28Z"/>
-          <path fill="var(--core)" d="M19 44c-8-1-11-9-6-16 0 3 2 4 3 5 0-6 6-9 6-15 7 6 11 15 5 22-2 3-5 4-8 4Z"/>
-          <path fill="#fff9ce" d="M20 44c-4 0-5-4-3-7l4-6c1 6 5 7 2 12Z"/>
-        </svg>
+        <span class="flame"><canvas id="fire" width="300" height="300" aria-hidden="true"></canvas></span>
         <div><b id="combo"></b><span id="heatName"></span></div>
       </div>
       <div class="actions">
@@ -55,7 +49,7 @@
       <section id="grid" aria-label="German flashcards"></section>
       <div class="rail">
         <aside id="answer" aria-label="Card back"></aside>
-        <button id="album" aria-label="View collected cards and pictures">
+        <button id="album" aria-label="View collected cards and scenes">
           <span class="deckText"><span>Collected</span><strong id="total">0</strong></span>
           <span class="rack" aria-hidden="true"><span class="slot"><i data-icon="layers"></i></span><span id="fan"></span></span>
           <i data-icon="chevron-right"></i>
@@ -86,6 +80,7 @@
       <div><dt>Hide answer</dt><dd><kbd>Esc</kbd></dd></div>
     </dl>
     <p>With no answer open, Space reveals the word under your pointer or the next card. Hard, Good and Easy add a card to your collection. Your flame grows at 3, 5, 9 and 15 in a row.</p>
+    <p>Finish a board to play its scene. Press Space to skip to the next board. Open your collection to replay scenes.</p>
     <h3>What happens on Again?</h3>
     <p>The card drifts away and comes back among fresh words, starting with the next board.</p>
   </dialog>
@@ -99,8 +94,15 @@
   <dialog id="collection" aria-labelledby="collectionTitle">
     <button class="close" aria-label="Close" autofocus><i data-icon="x"></i></button>
     <h2 id="collectionTitle">Your collection</h2>
-    <div class="tabs"><button id="cardsTab">Cards</button><button id="picturesTab">Pictures</button></div>
+    <div class="tabs"><button id="cardsTab">Cards</button><button id="picturesTab">Scenes</button></div>
     <div id="contents"></div>
+  </dialog>
+  <dialog id="theater" aria-labelledby="sceneTitle">
+    <button class="close" aria-label="Close" autofocus><i data-icon="x"></i></button>
+    <h2 id="sceneTitle">Bear scenes</h2>
+    <canvas id="screen" role="img"></canvas>
+    <div id="sceneList" class="tabs"></div>
+    <button id="replay"><i data-icon="rotate-ccw"></i> Replay</button>
   </dialog>
 </body>
 </html>

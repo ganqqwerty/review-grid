@@ -5,7 +5,6 @@ document.querySelectorAll('[data-icon]').forEach(el => el.outerHTML = icon(el.da
 const words = deck.concat(moreWords)
 const keys = 'QWEASDZXC'
 const grades = ['Again','Hard','Good','Easy']
-const boards = ['Riverside town','Alpine railway','North Sea coast','Winter market','Autumn castle']
 const heat = [
   [0,'Streak'],[1,'Spark'],[3,'Heating up'],[5,'On fire'],[9,'Blazing'],[15,'Blue flame']
 ]
@@ -19,7 +18,9 @@ let state = initial()
 let keyboardFocus = false
 
 function initial() {
+  const scenes = shuffle([0,1,2])
   return {
+    scene:scenes.pop(), scenes, unlocked:[], previous:null,
     board:1, order:deck.map(c => c.id), active:null, last:null, done:[],
     streak:0, saved:[], repeats:[], queue:moreWords.map(c => c.id)
   }
@@ -50,6 +51,13 @@ function advance() {
   queue.push(...shuffle([...order]).filter(id => !waiting.has(id)))
   while (next.length < 9) next.push(queue.shift())
   if (due.length) shuffle(next)
+  // Deal one of each scene per cycle, without back-to-back repeats.
+  state.previous = state.scene
+  if (!state.scenes.length) {
+    state.scenes = shuffle([0,1,2])
+    if (state.scenes.at(-1) === state.previous) state.scenes.unshift(state.scenes.pop())
+  }
+  state.scene = state.scenes.pop()
   state.board++
   state.order = next
   state.done = []
@@ -89,8 +97,7 @@ function landscape(index) {
 }
 
 function makeGrid(deal = false) {
-  const scene = (state.board-1)%boards.length
-  grid.style.cssText = landscape(scene)
+  stage.stop($('#backdrop'))
   grid.innerHTML = state.order.map((id,i)=>{
     const card = words[id]
     return `<div class="tile" data-id="${id}">
@@ -104,8 +111,11 @@ function makeGrid(deal = false) {
       </div>
     </div>`
   }).join('')
-  for (const [i,tile] of [...grid.children].entries()) {
-    const id = state.order[i]
+  grid.insertAdjacentHTML('afterbegin','<canvas id="backdrop" role="img"></canvas>')
+  stage.show($('#backdrop'),state.scene)
+  for (const tile of grid.querySelectorAll('.tile')) {
+    const id = +tile.dataset.id
+    const i = state.order.indexOf(id)
     // A fresh deal under a resting mouse must not reveal the next answer.
     tile.addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse' || e.buttons || state.active === id ||
@@ -148,7 +158,7 @@ function reveal(id) {
 }
 
 function renderCards() {
-  for (const tile of grid.children) {
+  for (const tile of grid.querySelectorAll('.tile')) {
     const id = +tile.dataset.id
     tile.classList.toggle('cleared',state.done.includes(id))
     tile.classList.toggle('selected',state.active === id)
@@ -158,9 +168,12 @@ function renderCards() {
   if (id == null) {
     const intro = touch.matches ? 'Tap a word to see its meaning. Choose a grade to uncover part of the picture.'
       : 'Hover over any word to reveal it. Click the left half for Again or the right half for Good.'
-    answer.innerHTML = `<div class="scene" style="${state.board===1 ? picture(0) : landscape((state.board-2)%boards.length)}"></div>
+    const cover = state.previous == null ? `<div class="scene" style="${picture(0)}"></div>` :
+      '<div class="scene"><canvas id="previous" role="img"></canvas></div>'
+    answer.innerHTML = `${cover}
       <div class="welcome"><h2>Start with an easy word</h2><p>${intro}</p>
       <div class="keymap"><span>${icon('keyboard')} Pick a card</span><span>${[...keys].map(k=>'<kbd>'+k+'</kbd>').join('')}</span></div></div>`
+    if (state.previous != null) stage.show($('#previous'),state.previous)
     return
   }
   const {word,ipa,meaning,definition,example,translation} = words[id]
@@ -192,6 +205,7 @@ function scoreboard() {
   $('#undo').disabled = !historyStack.length
   $('#shuffle').disabled = done.length >= 8
   const level = heat.findLastIndex(([n])=>streak>=n)
+  fire.set(level)
   $('#streak').dataset.level = level
   $('#combo').textContent = streak || ''
   $('#heatName').textContent = heat[level][1]
@@ -221,7 +235,7 @@ function lightFlame() {
   }
 }
 
-function collect(rect,id) {
+function collect(rect,id,delay) {
   if (effects.calm()) return
   const target = $('#fan').lastElementChild
   const dest = target.getBoundingClientRect()
@@ -237,9 +251,9 @@ function collect(rect,id) {
     const y = dy*u-curve*Math.min(86,rect.top*.42)
     return {transform:`translate(${u*dx}px,${y}px) rotate(${7*t-13*curve}deg) scale(${s})`}
   })
-  effects.animate(card,frames,445)
-  effects.animate(target,[{opacity:0},{opacity:1,transform:'scale(1.2)'},{opacity:1}],205,385,false)
-  effects.burst(dest.left+dest.width/2,dest.top+dest.height/2,40,8,398)
+  effects.animate(card,frames,445,delay)
+  effects.animate(target,[{opacity:0},{opacity:1,transform:'scale(1.2)'},{opacity:1}],205,385+delay,false)
+  effects.burst(dest.left+dest.width/2,dest.top+dest.height/2,40,8,398+delay)
 }
 
 function again(rect,id) {
@@ -276,28 +290,39 @@ function rate(grade) {
   scoreboard()
   renderCards()
   if (correct) {
-    collect(rect,id)
+    const levelUp = heat.some(([n])=>state.streak===n)
+    collect(rect,id,levelUp?255:0)
+    if(levelUp)fire.ignite(rect)
     lightFlame()
   } else again(rect,id)
   $('#announce').textContent = words[id].word+', '+grade
   if (state.done.length === 9) finishBoard()
 }
 
+function deal() {
+  if (state.done.length!==9 || $('dialog[open]')) return
+  clearTimeout(dealTimer)
+  effects.clear()
+  advance()
+  makeGrid(true)
+  scoreboard()
+  renderCards()
+  $('#announce').textContent = 'Board '+state.board
+}
+
 function finishBoard() {
   clearTimeout(dealTimer)
-  const title = boards[(state.board-1)%boards.length]
-  answer.innerHTML = `<div class="complete">${icon('sparkles')}<h2>${title}</h2><p>Picture complete</p></div>`
-  $('#announce').textContent = 'Picture complete. '+title
+  if (!state.unlocked.includes(state.scene)) state.unlocked.push(state.scene)
+  const title = stage.scenes[state.scene].name
+  answer.innerHTML = `<div class="complete">${icon('sparkles')}<h2>${title}</h2>
+    <button data-skip>Next board ${icon('arrow-right')}</button></div>`
+  $('#announce').textContent = 'Scene unlocked. '+title
+  // Let the last card leave before starting the performance.
   dealTimer = setTimeout(()=>{
-    dealTimer = null
-    if ($('dialog[open]')) return
-    effects.clear()
-    advance()
-    makeGrid(true)
-    scoreboard()
-    renderCards()
-    $('#announce').textContent = 'Board '+state.board
-  }, effects.calm()?600:1050)
+    stage.show($('#backdrop'),state.scene,true,()=>{
+      dealTimer = setTimeout(deal,effects.calm()?550:320)
+    })
+  }, effects.calm()?0:390)
 }
 
 function resetView() {
@@ -344,6 +369,7 @@ answer.onclick = e => {
   if (!button) return
   if (button.dataset.grade) rate(button.dataset.grade)
   if (button.hasAttribute('data-next')) next()
+  if (button.hasAttribute('data-skip')) deal()
   if (['word','sentence'].includes(button.id)) play(state.active ?? state.last,button.id==='sentence')
 }
 
@@ -351,27 +377,29 @@ function showCollection(pictures) {
   stopAudio()
   $('#cardsTab').setAttribute('aria-pressed',!pictures)
   $('#picturesTab').setAttribute('aria-pressed',pictures)
-  const completed = Math.min(boards.length,state.board-1+Number(state.done.length===9))
-  const items = pictures ? boards.slice(0,completed).map((name,i)=>
-    `<figure><div style="${landscape(i)}" role="img" aria-label="${name}"></div><figcaption>${name}</figcaption></figure>`)
+  const items = pictures ? state.unlocked.map(index=>
+    `<button class="reel" data-index="${index}"><canvas role="img"></canvas><span>${stage.scenes[index].name} ${icon('play')}</span></button>`)
     : [...state.saved].reverse().map(({id})=>{
       const card = words[id]
       return `<button class="entry" data-audio="${id}"><span class="thumb" style="${picture(id)}"></span><span><strong lang="de">${card.word}</strong><small>${card.meaning}</small></span>${icon('volume-2')}</button>`
     })
   $('#contents').innerHTML = items.join('') || '<p>'+(pictures?'Finish a board to save its picture.':'Your first correct answer will start the deck.')+'</p>'
+  for (const reel of document.querySelectorAll('.reel')) stage.show(reel.querySelector('canvas'),+reel.dataset.index)
   $('#contents').scrollTop = 0
 }
 
 function openDialog(dialog) {
   stopHover()
   clearTimeout(dealTimer)
+  if (state.done.length===9) stage.stop($('#backdrop'))
   dialog.showModal()
 }
 for (const dialog of document.querySelectorAll('dialog')) {
   dialog.querySelector('.close').onclick = ()=>dialog.close()
   dialog.onclose = ()=>{
     stopAudio()
-    if (state.done.length===9) finishBoard()
+    if (dialog.id==='theater') stage.stop($('#screen'))
+    if (state.done.length===9 && !$('dialog[open]')) finishBoard()
   }
   dialog.onclick = e => {
     const r=dialog.getBoundingClientRect()
@@ -383,8 +411,28 @@ $('#cardsTab').onclick = ()=>showCollection(false)
 $('#picturesTab').onclick = ()=>showCollection(true)
 $('#contents').onclick = e=>{
   const button = e.target.closest('button')
-  if (button) play(+button.dataset.audio,false,button)
+  if (button?.classList.contains('reel')) theater(+button.dataset.index)
+  else if (button) play(+button.dataset.audio,false,button)
 }
+let previewIndex=0
+function theater(index) {
+  stopAudio()
+  const dialog=$('#theater')
+  if (!dialog.open) openDialog(dialog)
+  previewIndex=index
+  const choices = $('#collection').open ? state.unlocked : [0,1,2]
+  $('#sceneList').innerHTML=choices.map(i=>
+    `<button data-index="${i}" aria-pressed="${index===i}">${stage.scenes[i].name}</button>`).join('')
+  stage.show($('#screen'),index,true)
+  $('#replay').disabled=effects.calm()
+  $('#replay').title=effects.calm()?'Reduced motion is on':'Play this scene again'
+}
+$('#previews').onclick=()=>theater(0)
+$('#sceneList').onclick=e=>{
+  const b=e.target.closest('button')
+  if (b) theater(+b.dataset.index)
+}
+$('#replay').onclick=()=>theater(previewIndex)
 $('#help').onclick = ()=>openDialog($('#guide'))
 $('#settings').onclick = ()=>openDialog($('#options'))
 document.addEventListener('pointerdown', ()=>{keyboardFocus=false})
@@ -402,6 +450,7 @@ document.addEventListener('keydown',e=>{
     const id = state.order[keys.indexOf(letter)]
     reveal(id===state.active?null:id)
   } else if (/^[1-4]$/.test(key)) rate(grades[Number(key)-1].toLowerCase())
+  else if (key===' ' && state.done.length===9) deal()
   else if (key===' ') state.active==null ? next() : rate('good')
   else if (key==='ESCAPE') reveal(null)
   else if (key==='BACKSPACE') undo()

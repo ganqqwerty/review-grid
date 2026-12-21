@@ -8,10 +8,10 @@ This prototype uses 45 German travel cards. It keeps grades in memory until you 
 
 Start [the current demo](index.html). Hover to reveal a word and its meaning. Click the left half for Again or the right half for Good. On a touch screen, tap first and use the grade buttons. You can also use the keys below. Adjust the hover delay in Settings.
 
-- Every grade uncovers part of the scene. After nine grades the next board deals automatically. **Backspace** undoes the previous action even across boards.
-- Hard, Good and Easy send an illustrated card to your collection. Select the collection to hear the words again or browse completed pictures.
-- A correct answer lights the flame. At 3, 5, 9 and 15 in a row it grows hotter. A new board keeps the streak. Again resets the flame and leaves your collection intact.
-- The demo cycles through 45 words and five pictures. It mixes repeat words among new cards. It usually reserves up to three places for repeats and can use more when it runs out of fresh words.
+- Every grade uncovers part of the scene. The bear holds still until you grade the ninth card. Then the scene plays and the next board deals automatically. Press **Space** or choose **Next board** to skip the scene. **Backspace** undoes the previous action even across boards.
+- Hard, Good and Easy send an illustrated card to your collection. Select the collection to hear the words again or replay scenes you have unlocked. Choose **Bear scenes** in the header to preview all three at any time.
+- The card catches fire at 1, 3, 5, 9 and 15 correct answers in a row. The flame on the counter grows faster and wilder at each step. It turns blue at 15. A new board keeps the streak. Again resets the flame and leaves your collection intact.
+- The demo shuffles three scenes every three boards and never shows the same scene twice in a row. It cycles through 45 words. It mixes repeat words among new cards. It usually reserves up to three places for repeats and can use more when it runs out of fresh words.
 
 Again makes the card drift away. It returns among fresh words starting on the next board. There is no count or pile of misses.
 
@@ -30,16 +30,18 @@ The current demo only counts progress and successes. It does not schedule future
 
 **R** plays the word. **T** plays the example. Press **?** for help. Turn on **Reduce motion** in Settings to skip effects.
 
-## Research behind the demos
+## Research behind the design
 
 [Large A/B tests in two casual games](https://grail.cs.washington.edu/projects/game-abtesting/chi2011/chi2011.pdf) found players spent more time playing with animations. The authors point out that animations also helped explain what happened in the game. In Review Grid, the animation shows where the word went.
 
-[A CHI 2024 study](https://people.csail.mit.edu/dkao/pdf/3613904.3642656.pdf) found that feedback tied to success helped people feel competent. Hard, Good and Easy earn the effect. Again marks a word for another try. [A separate experiment](https://www.sciencedirect.com/science/article/pii/S1875952118300879) found that moderate and high amounts of feedback worked better than either extreme in an action game. These demos keep movement brief and let you choose the next word immediately.
+[A CHI 2024 study](https://people.csail.mit.edu/dkao/pdf/3613904.3642656.pdf) found that feedback tied to success helped people feel competent. Hard, Good and Easy earn the effect. Again marks a word for another try. [A separate experiment](https://www.sciencedirect.com/science/article/pii/S1875952118300879) found that moderate and high amounts of feedback worked better than either extreme in an action game. The demo keeps movement brief and let you choose the next word immediately.
 
-These studies measured game experience and behavior. They do not establish whether any of the three designs improve recall. The learner judges each answer.
+These studies measured game experience and behavior. They do not establish whether the design improves recall. The learner judges each answer.
 
 ## Files and assets
 
+- `stage.js` draws the bear, the crowd and the props. It uses the same drawing code for the still image and the first frame of the animation.
+- `fire.js` draws the streak flame and the fire around each milestone card.
 - `effects.js` animates temporary copies of the cards so the board stays responsive.
 - `journey.js` controls the current demo. `cards.js` contains the original words and `words.js` adds 36 more. Audio files for the added words live in `media/words/`. The s suffix marks a sentence recording. The first nine cards use the 3 × 3 sheet in reading order.
 - `media/0.mp3` through `media/8.mp3` contain the words. Files 9 through 17 contain the matching sentences. I used the German Anna voice in macOS for these local demo clips.
@@ -82,5 +84,19 @@ TOP LEFT: A little red electric passenger train on a dramatic curving tall stone
 TOP RIGHT: A bright German North Sea fishing harbor in summer, an iconic tall red and white striped lighthouse on a grassy headland, red roofed cottages, graceful little white sailboats, deep and light blue turquoise water sparkling under the sun, a few seagulls swooping in the air, beach roses and tall dune grasses in front.
 BOTTOM LEFT: A cozy German winter Christmas market at twilight under a deep blue sky with a crescent moon. Snow covered half-timbered houses around a public square filled with glowing wooden market stalls with icicles, warm amber fairy lights, people in coats and scarves strolling in small groups, big decorated fir tree in center, falling snow and warm golden lights in windows.
 BOTTOM RIGHT: Dazzling autumn landscape of a German fairytale castle with a cluster of ivory towers with slate blue pointed roofs rising high on a rock amid a forest of bright golden larches and orange red fall foliage. A trail up the mountain in the foreground, a winding river in an epic valley with blue hills and the sun setting in apricot sky, birds in the distance. NO type, no alphabets, no text, no labels, no borders, no gridlines, no film frames, no watermark.
+
+</details>
+
+I used the built-in image generation tool for [the stage backgrounds](media/stages.png). The demo uses the first three panels for the bodybuilding show, the keynote and the rock concert.
+
+<details>
+<summary>Stage background prompt</summary>
+
+Use case: illustration-story. Make ONE 4:3 landscape GAME BACKGROUND SPRITE ATLAS of exactly FOUR equally sized 4:3 panels arranged 2 across by 2 down. Seamless full bleed touching at exact 50% of width and height, absolutely zero borders zero frames no gaps. No writing anywhere. It is vital that ALL four are EMPTY STAGES with a large open area for the player character to be drawn separately over the center, like background plates for a 2D animated feature film. Highly polished spectacular vibrant bold color illustration. Crisp graphic cel shaded art, strong lighting, rich color design and wonderful stylized graphic shapes, deep dark cool inks, high contrast lighting and stylish retro grain. No photographic elements. Full bleed. View is from the audience looking toward stage, straight on. Composition has theatrical lights shining inward from upper edges above and down onto EMPTY FLOOR SPACE at the bottom fifth. Each background is a complete tiny world.
+TOP LEFT: Sunny over the top California sunset outdoor bodybuilding championship stage under hot orange and golden sky with stylized giant coral sun and yellow vintage radiating sunburst, palm tree silhouettes off at both edges, tiny confetti, warm peach lit cumulus clouds, distant violet mountains, grandstands filled with cheering crowd only far off to the sides with tiny flashes of light, red white blue sports banners on the far rail at sides, footlights. Central EMPTY podium floor occupying lower 20%. Dynamic, celebratory, warm sunset coral, turquoise and gold.
+TOP RIGHT: Ultra sophisticated minimal dark midnight blue technology keynote presentation stage with vast blank glossy LED screen, thin abstract brilliant electric blue and pale cyan arcs sweep diagonally in background like atmospheric horizon of planet. Thin row of white spotlights at ceiling. Sleek modern luminous strip lights frame the screen. Floor reflective, light blue rim. Sleek and dramatic launch event. EMPTY STAGE, ZERO PEOPLE on this panel.
+BOTTOM LEFT: spectacular purple, magenta and indigo hard rock concert stage empty center, scaffolding trusses at the top edge supporting rows of bright warm golden, violet and cyan stadium PAR spotlights casting dramatic shafts of colored light through smoky air. Huge black stacked speaker cabinets at the left and right far edges. Violet lightning bolts on giant purple LED wall at back, plenty of clear space across stage floor. Clear dark violet mid tones in center for high contrast with a white character. No band, drums or instruments, just the lighting, amps and stage.
+BOTTOM RIGHT: an intimate nightclub stage with red velvet curtains lamps and vintage gold stars, the floor empty.
+Four rectangles, exact regular 2 by 2 grid. Please keep all full bleed to the edges. Absolutely NO text, typographic characters, logos, numbers, lettering, title, captions, grids, gutters, foreground characters, people on stage or animals in any panel.
 
 </details>

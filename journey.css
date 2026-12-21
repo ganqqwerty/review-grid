@@ -17,11 +17,9 @@
 #streak[data-level="3"] {--base:#ff5825; --tip:#fb2e44; --core:#ffbd23; --bg:#ffe6df; --fg:#bc3319}
 #streak[data-level="4"] {--base:#ff5235; --tip:#ea216b; --core:#ffc635; --bg:#ffdeea; --fg:#b91b56}
 #streak[data-level="5"] {--base:#5161f4; --tip:#1da6ff; --core:#63f3ff; --bg:#e2ecff; --fg:#3456c3}
-.flame {width:27px; height:32px; stroke:none; transform-origin:50% 85%; transition:scale .2s}
-[data-level="0"] .flame {scale:.78}
-[data-level="1"] .flame {scale:.89}
-[data-level="3"] .flame {scale:1.14}
-:is([data-level="4"],[data-level="5"]) .flame {scale:1.25; filter:drop-shadow(0 1px 5px var(--core))}
+.flame {width:28px; height:32px; position:relative; transform-origin:50% 85%}
+#fire {position:absolute; width:100px; height:100px; left:50%; bottom:-18px; transform:translateX(-50%); pointer-events:none}
+.ignition {z-index:17}
 #streak div {display:flex; align-items:center; gap:6px}
 #combo {font-size:20px; letter-spacing:-.8px}
 #combo:empty {display:none}
@@ -31,12 +29,12 @@
   --gap:9px; position:relative; overflow:hidden; isolation:isolate; padding:var(--gap); border-radius:21px;
   box-shadow:var(--shadow); container-type:size; background:#d9d7ea; grid-template-rows:repeat(3,minmax(0,1fr))
 }
-#grid::before, .scene::before, .mini::before, .flying span::before, .thumb::before {
+.scene::before, .mini::before, .flying span::before, .thumb::before {
   content:''; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
   width:max(102cqw,136cqh); height:auto; aspect-ratio:4/3; scale:1; transform-origin:center;
   background:var(--image) var(--x) var(--y) / var(--size) var(--size) no-repeat
 }
-#grid::before {z-index:-1}
+#backdrop {position:absolute;inset:0;z-index:-1;pointer-events:none;width:100%;height:100%}
 .tile {border-radius:14px; border-color:#ffffffa6; box-shadow:0 3px 8px #28162833; overflow:hidden}
 .tile.cleared {visibility:hidden; pointer-events:none}
 .tile.selected {box-shadow:inset 0 0 0 2px #7451ec,0 3px 8px #28162822; background:#f5f2ff}
@@ -114,9 +112,27 @@ h3 {font-size:18px; margin-bottom:2px}
 .entry small {display:block; color:var(--muted); font-size:14px; font-weight:440; margin-top:3px}
 .entry svg {margin-left:auto; color:var(--violet)}
 .thumb {width:66px; height:50px; border-radius:7px; flex-shrink:0}
-figure {margin:0 0 22px}
-figure div {aspect-ratio:4/3; border-radius:12px; background:var(--image) var(--x) var(--y) / var(--size) var(--size)}
-figcaption {font-size:16px; font-weight:700; margin-top:8px}
+#previous {width:100%; height:100%; position:absolute; inset:0; object-fit:cover; object-position:center 36%}
+.complete button, #replay {padding:10px 16px; background:var(--soft); color:var(--violet); margin-top:10px}
+.complete button svg {width:17px;height:17px}
+#theater {width:min(860px,96vw);max-height:95svh;padding:20px 24px}
+#screen, .reel canvas {display:block; width:100%; aspect-ratio:4/3; border-radius:14px}
+#screen {max-width:min(100%,calc((95svh - 200px)*4/3));margin:auto}
+#sceneList {display:flex;justify-content:center; margin:13px 0 0; flex-wrap:wrap}
+#replay {display:flex;margin:10px auto 0}
+.reel {display:block; margin-bottom:18px; width:100%}
+.reel span {display:flex; gap:8px; margin-top:6px; align-items:center; justify-content:center}
+.reel:hover {color:var(--violet)}
+@media(max-width:760px) {
+  #fire {width:75px;height:75px;bottom:-14px}
+  #help span {display:none}
+  .top {padding-block:9px}
+  #theater {padding:18px 10px}
+  #sceneList button {padding:6px; font-size:12px}
+  #previews {gap:5px;padding:0 4px}
+  .tools {gap:2px}
+}
+@media(max-width:370px) {#previews svg {display:none}}
 @media(max-width:1120px) {
   .bar {gap:15px}
   .progress {gap:8px; padding-left:15px}
@@ -161,7 +177,6 @@ figcaption {font-size:16px; font-weight:700; margin-top:8px}
   .flame {width:19px; height:24px}
   .board {min-height:0;gap:8px}
   #grid {container-type:inline-size;--gap:4px; border-radius:13px;grid-template-rows:repeat(3,clamp(70px,10.5svh,100px))}
-  #grid::before {width:100%;height:100%;aspect-ratio:auto}
   .tile {border-radius:10px}
   .term,.selected .gloss,.return {font-size:clamp(13px,3.7vw,18px); margin:0}
   .selected .gloss {hyphens:none}
@@ -222,15 +237,4 @@ figcaption {font-size:16px; font-weight:700; margin-top:8px}
   #answer {min-height:236px}
   .rail {grid-template-rows:auto 56px}
   .rack {--cw:49px}
-}
-@media (prefers-reduced-motion:no-preference) {
-  body:not(:has(#calm:checked)) #streak:is([data-level="3"],[data-level="4"],[data-level="5"]) .flame path {
-    transform-origin:50% 95%; animation:flicker 1.4s ease-in-out infinite alternate
-  }
-  body:not(:has(#calm:checked)) #streak .flame path:nth-child(3) {animation-delay:-.5s}
-}
-@keyframes flicker {
-  0%,100% {transform:scale(.98,1.04) rotate(-3deg)}
-  35% {transform:scale(1.04,.92) rotate(3deg)}
-  70% {transform:scale(.95,1.02) rotate(-2deg)}
 }
