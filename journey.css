@@ -8,15 +8,14 @@
 #count {font-variant-numeric:tabular-nums}
 .actions button {gap:6px}
 #streak {
-  --base:#bbb7d3; --tip:#9690b8; --core:#e6e4f5; --bg:#eeedf6; --fg:#686382;
+  --bg:#eeedf6; --fg:#686382;
   display:flex; gap:8px; align-items:center; justify-content:center; padding:5px 13px 5px 9px;
   border-radius:14px; color:var(--fg); background:var(--bg); font-weight:700; transition:background .18s
 }
-#streak[data-level="1"] {--base:#ffaf24; --tip:#ff664c; --core:#ffdd52; --bg:#fff1da; --fg:#9e5417}
-#streak[data-level="2"] {--base:#ff9024; --tip:#fe473b; --core:#ffdf48; --bg:#ffead9; --fg:#af470d}
-#streak[data-level="3"] {--base:#ff5825; --tip:#fb2e44; --core:#ffbd23; --bg:#ffe6df; --fg:#bc3319}
-#streak[data-level="4"] {--base:#ff5235; --tip:#ea216b; --core:#ffc635; --bg:#ffdeea; --fg:#b91b56}
-#streak[data-level="5"] {--base:#5161f4; --tip:#1da6ff; --core:#63f3ff; --bg:#e2ecff; --fg:#3456c3}
+#streak[data-level="1"] {--bg:#ffead9; --fg:#af470d}
+#streak[data-level="2"] {--bg:#ffe6df; --fg:#bc3319}
+#streak[data-level="3"] {--bg:#ffdeea; --fg:#b91b56}
+#streak[data-level="4"] {--bg:#e2ecff; --fg:#3456c3}
 .flame {width:28px; height:32px; position:relative; transform-origin:50% 85%}
 #fire {position:absolute; width:100px; height:100px; left:50%; bottom:-18px; transform:translateX(-50%); pointer-events:none}
 .ignition {z-index:17}
@@ -117,7 +116,7 @@ h3 {font-size:18px; margin-bottom:2px}
 .complete button svg {width:17px;height:17px}
 #theater {width:min(860px,96vw);max-height:95svh;padding:20px 24px}
 #screen, .reel canvas {display:block; width:100%; aspect-ratio:4/3; border-radius:14px}
-#screen {max-width:min(100%,calc((95svh - 200px)*4/3));margin:auto}
+#screen {max-width:min(100%,calc((95svh - 241px)*4/3));margin:auto}
 #sceneList {display:flex;justify-content:center; margin:13px 0 0; flex-wrap:wrap}
 #replay {display:flex;margin:10px auto 0}
 .reel {display:block; margin-bottom:18px; width:100%}
@@ -238,3 +237,44 @@ h3 {font-size:18px; margin-bottom:2px}
   .rail {grid-template-rows:auto 56px}
   .rack {--cw:49px}
 }
+
+.timing {display:flex; gap:12px; align-items:center; border-top:1px solid var(--line)}
+.timing label {border:0; gap:5px; white-space:nowrap}
+#delay {min-width:34px; flex:1; accent-color:var(--violet)}
+#delayMs {width:70px; padding:6px; border:1px solid var(--line); border-radius:8px; cursor:text; font-variant-numeric:tabular-nums}
+.paper {
+  background:hsl(var(--hue) 58% 92%);
+  color:hsl(var(--hue) 33% 37%);
+  font:600 21px/1 'DM Sans',sans-serif;
+}
+.mini.paper,.thumb.paper,.flying .paper {display:grid; place-items:center}
+.paper::before,.flying .paper::before {
+  inset:4px; border:1px solid currentColor; border-radius:5px; width:auto;
+  transform:none; aspect-ratio:auto; background:none; opacity:.18
+}
+.paper svg {width:19px; height:19px}
+#answer:not(:has(.scene)) .details {justify-content:center; gap:clamp(16px,3vh,32px)}
+#answer:not(:has(.scene)) .headline {padding-left:0; min-height:0}
+.ankiDetails:not(:has(.ankiImage:not([hidden]))) {display:flex; flex-direction:column}
+.ankiDetails > * {flex-shrink:0}
+.ankiDetails:not(:has(.ankiImage:not([hidden]))) > :first-child {margin-top:auto}
+.ankiDetails:not(:has(.ankiImage:not([hidden]))) > :last-child {margin-bottom:auto}
+@media(max-width:760px) {
+  #answer:not(:has(.scene)) .details {gap:10px}
+  #answer:has(.welcome):not(:has(.scene)) {grid-template-rows:1fr}
+  .mini.paper {font-size:16px}
+}
+
+@media(max-width:440px) {
+  .timing {display:grid; grid-template-columns:1fr auto; column-gap:8px; row-gap:0}
+  #delay {grid-row:2; grid-column:1 / -1; width:100%; margin:0}
+}
+
+.archive {display:flex; justify-content:center; padding-bottom:16px}
+#previousDemos {min-height:38px; color:var(--muted); font-size:14px; text-decoration:underline; text-underline-offset:3px}
+#previousDemos:hover,#ankiPicker a {color:var(--violet)}
+.demoLinks {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+.demoLinks a {border-radius:10px; background:var(--soft); color:#5531c3; padding:12px 2px; font-size:15px; font-weight:650; text-decoration:none; text-align:center}
+.demoLinks a:hover {background:#e4dcff}
+@media(min-width:761px) {.tips {padding-bottom:4px}}
+@media(max-width:760px) {.archive {padding-top:48px}}

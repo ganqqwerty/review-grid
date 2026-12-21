@@ -2,7 +2,6 @@
 const fire = (() => {
   const palettes = [
     ['#aba5c9','#d1cfea','#fff'],
-    ['#ff6c35','#ffb82b','#fff4a4'],
     ['#ff492e','#ffa620','#fff597'],
     ['#fa2933','#ff8024','#ffed6a'],
     ['#e40969','#ff4133','#ffcd4b'],
@@ -51,11 +50,11 @@ const fire = (() => {
     const c=ctx, colors=palettes[level]
     c.setTransform(3,0,0,3,0,0)
     c.clearRect(0,0,100,100)
-    const k=level/5
-    const phase=calm || !level ? 0 : now*.001*(3+level*2.3)
+    const k=level/4
+    const phase=calm || !level ? 0 : now*.001*(3+level*2.9)
     const x=50, y=77, w=9+6*k, h=(20+k*18)*(1+k*.16*sin(phase*1.6))
     if(level>0)halo(c,x,y-9,17+k*16,colors[1])
-    if(!calm && level>1)embers(c,x,y-6,w*2,37+level*8,colors,level*4,phase*.14,1)
+    if(!calm && level>1)embers(c,x,y-6,w*2,37+level*8,colors,level*5,phase*.14,1)
     const lean=sin(phase)*(.8+level)*.75
     for(const side of [-1,1]) {
       tongue(c,x+side*w*.6,y-2,w*.52,h*(.55+side*.14*sin(phase+1)),side*w*.42+lean,colors[0])

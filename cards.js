@@ -18,5 +18,5 @@ const deck = [
   ['das Schloss', 'das ʃlɔs', 'castle', 'A large, grand home for a ruler or noble family.',
     '<b>Das Schloss</b> liegt auf einem Hügel.', 'The castle stands on a hill.']
 ].map(([word, ipa, meaning, definition, example, translation], id) =>
-  ({id, word, ipa, meaning, definition, example, translation}))
+  ({id, picture:[1,3,5,7].includes(id) ? null : id, word, ipa, meaning, definition, example, translation}))
 

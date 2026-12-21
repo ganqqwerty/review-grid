@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Review Grid · Previous demos</title>
+  <link rel="icon" href="../media/mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="games.css">
+  <script defer src="icons.js"></script>
+  <script defer src="effects.js"></script>
+  <script defer src="cards.js"></script>
+  <script defer src="review.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <a class="brand" style="color:inherit;text-decoration:none" title="Back to the new review grid" href="../index.html"><img src="../media/mark.svg" alt="">Review Grid</a>
+      <nav aria-label="Review mode">
+        <button data-mode="stack" aria-pressed="true"><i data-icon="layers"></i>Stack</button>
+        <button data-mode="pop" aria-pressed="false"><i data-icon="sparkles"></i>Pop</button>
+        <button data-mode="puzzle" aria-pressed="false"><i data-icon="puzzle"></i>Puzzle</button>
+        <button data-mode="click" aria-pressed="false"><i data-icon="mouse-pointer-click"></i>Click</button>
+        <button data-mode="hover" aria-pressed="false"><i data-icon="hand"></i>Hover</button>
+        <button data-mode="swipe" aria-pressed="false"><i data-icon="move-horizontal"></i>Swipe</button>
+      </nav>
+      <div class="tools">
+        <button id="help" aria-label="Shortcuts" title="Shortcuts (?)"><i data-icon="keyboard"></i><span>Shortcuts</span></button>
+        <button id="settings" aria-label="Review settings" title="Review settings"><i data-icon="sliders-horizontal"></i></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="bar">
+      <h1><span class="flag"></span>German Essentials</h1>
+      <div class="progress">
+        <span id="count" aria-live="polite"></span>
+        <div id="meter" aria-hidden="true"></div>
+      </div>
+      <div id="collector" role="status" aria-label="Cards collected">
+        <span class="pack"><i data-icon="check"></i></span><strong id="caught">0</strong>
+      </div>
+      <div class="actions">
+        <button id="undo" title="Undo last action (Backspace)"><i data-icon="undo-2"></i>Undo</button>
+        <button id="shuffle" title="Shuffle cards"><i data-icon="shuffle"></i>Shuffle</button>
+        <button id="restart" title="Restart all nine cards"><i data-icon="rotate-ccw"></i>Restart</button>
+      </div>
+    </div>
+    <div class="board">
+      <section id="grid" aria-label="German flashcards"></section>
+      <aside id="answer" aria-label="Card back"></aside>
+    </div>
+    <div class="tips">
+      <div id="hint"></div>
+      <div class="keys">
+        <span><kbd>1</kbd> Again</span>
+        <span><kbd>2</kbd> Hard</span>
+        <span><kbd>3</kbd> or <kbd>Space</kbd> Good</span>
+        <span><kbd>4</kbd> Easy</span>
+      </div>
+    </div>
+  </main>
+  <div class="sr" role="status" id="announce"></div>
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <button class="close" aria-label="Close" autofocus><i data-icon="x"></i></button>
+    <h2 id="guideTitle">How to review</h2>
+    <p>Press a letter or click a card to reveal its answer. When no answer is open, Space reveals the card under the pointer or the next ungraded card.</p>
+    <h3>Grade an open card</h3>
+    <dl>
+      <div><dt>Again</dt><dd><kbd>1</kbd></dd></div>
+      <div><dt>Hard</dt><dd><kbd>2</kbd></dd></div>
+      <div><dt>Good</dt><dd><kbd>3</kbd> or <kbd>Space</kbd></dd></div>
+      <div><dt>Easy</dt><dd><kbd>4</kbd></dd></div>
+    </dl>
+    <p><strong>Stack</strong> also lets you hold the mouse button or a finger on a word. Release after the check appears for Good.</p>
+    <p><strong>Pop</strong> gives Good when you press the same letter or tap the same card twice.</p>
+    <p><strong>Puzzle</strong> lets you reveal several cards. Good grades all open cards together. Other grades apply to the current card.</p>
+    <p><strong>Click</strong> a word to open the answer panel. You can also grade directly on the card.</p>
+    <p><strong>Hover</strong> over a word to reveal it. Click the left half for Again or the right half for Good.</p>
+    <p><strong>Swipe</strong> left for Again or right for Good. Release in the center to keep the answer open.</p>
+    <h3>More shortcuts</h3>
+    <dl>
+      <div><dt>Reveal a card</dt><dd><kbd>QWE</kbd> <kbd>ASD</kbd> <kbd>ZXC</kbd></dd></div>
+      <div><dt>Play word / sentence</dt><dd><kbd>R</kbd> <kbd>T</kbd></dd></div>
+      <div><dt>Undo last action</dt><dd><kbd>Backspace</kbd></dd></div>
+      <div><dt>Hide answer</dt><dd><kbd>Esc</kbd></dd></div>
+      <div><dt>Show shortcuts</dt><dd><kbd>?</kbd></dd></div>
+    </dl>
+  </dialog>
+  <dialog id="options" aria-labelledby="optionsTitle">
+    <button class="close" aria-label="Close" autofocus><i data-icon="x"></i></button>
+    <h2 id="optionsTitle">Review settings</h2>
+    <label>Play the word on reveal<input id="autoplay" type="checkbox" role="switch"></label>
+    <label>Reduce motion<input id="calm" type="checkbox" role="switch"></label>
+    <label>Reveal the next card after grading<input id="advance" type="checkbox" role="switch"></label>
+    <label>Hover delay <select id="delay"><option value="100">100 ms</option><option value="300" selected>300 ms</option><option value="600">600 ms</option><option value="1000">1 second</option></select></label>
+  </dialog>
+</body>
+</html>

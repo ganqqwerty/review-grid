@@ -3,10 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src http://127.0.0.1:8765; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Review Grid · German Essentials</title>
   <link rel="icon" href="media/mark.svg">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="journey.css">
+  <link rel="stylesheet" href="anki.css">
   <link rel="preload" href="media/journeys.png" as="image">
   <script defer src="icons.js"></script>
   <script defer src="cards.js"></script>
@@ -14,6 +16,7 @@
   <script defer src="effects.js"></script>
   <script defer src="stage.js"></script>
   <script defer src="fire.js"></script>
+  <script defer src="anki.js"></script>
   <script defer src="journey.js"></script>
 </head>
 <body data-mode="hover">
@@ -21,7 +24,8 @@
     <div class="wrap top">
       <div class="brand"><img src="media/mark.svg" alt="">Review Grid</div>
       <div class="tools">
-        <button id="previews" title="Preview the three bear scenes"><i data-icon="film"></i>Bear scenes</button>
+        <button id="anki" aria-haspopup="dialog"><i data-icon="layers"></i><span>Connect Anki</span></button>
+        <button id="previews" aria-label="Bear scenes" title="Preview all six bear scenes"><i data-icon="film"></i><span>Bear scenes</span></button>
         <button id="help" aria-label="Shortcuts" title="Shortcuts (?)"><i data-icon="keyboard"></i><span>Shortcuts</span></button>
         <button id="settings" aria-label="Review settings" title="Review settings"><i data-icon="sliders-horizontal"></i></button>
       </div>
@@ -29,7 +33,7 @@
   </header>
   <main class="wrap">
     <div class="bar">
-      <h1><span class="flag"></span>German Essentials</h1>
+      <h1><span class="flag"></span><span id="deckTitle">German Essentials</span></h1>
       <div class="progress">
         <span id="round"></span>
         <div id="meter" role="progressbar" aria-label="Board progress" aria-valuemin="0" aria-valuemax="9"></div>
@@ -42,7 +46,8 @@
       <div class="actions">
         <button id="undo" title="Undo last action (Backspace)"><i data-icon="undo-2"></i>Undo</button>
         <button id="shuffle" title="Shuffle remaining cards"><i data-icon="shuffle"></i>Shuffle</button>
-        <button id="restart" title="Restart session"><i data-icon="rotate-ccw"></i>Restart</button>
+        <button id="reload" class="ankiOnly" title="Reload cards from Anki" aria-label="Reload cards from Anki"><i data-icon="rotate-ccw"></i>Reload</button>
+        <button id="restart" title="Restart session"><i data-icon="rotate-ccw"></i><span>Restart</span></button>
       </div>
     </div>
     <div class="board">
@@ -64,7 +69,43 @@
       </div>
     </div>
   </main>
+  <footer class="wrap archive">
+    <button id="previousDemos" aria-haspopup="dialog">Previous demos</button>
+  </footer>
+  <dialog id="demos" aria-labelledby="demosTitle">
+    <button class="close" aria-label="Close" autofocus><i data-icon="x"></i></button>
+    <h2 id="demosTitle">Previous demos</h2>
+    <p>Try a demo in a new tab with sample cards. Your review stays here.</p>
+    <h3>Review modes</h3>
+    <div class="demoLinks">
+      <a href="previous/demos.html#stack" target="_blank" rel="noopener">Stack</a>
+      <a href="previous/demos.html#pop" target="_blank" rel="noopener">Pop</a>
+      <a href="previous/demos.html#puzzle" target="_blank" rel="noopener">Puzzle</a>
+      <a href="previous/demos.html#click" target="_blank" rel="noopener">Click</a>
+      <a href="previous/demos.html#hover" target="_blank" rel="noopener">Hover</a>
+      <a href="previous/demos.html#swipe" target="_blank" rel="noopener">Swipe</a>
+    </div>
+    <h3>Earlier Again animations</h3>
+    <div class="demoLinks">
+      <a href="previous/index.html#fade" target="_blank" rel="noopener">Fade</a>
+      <a href="previous/index.html#drift" target="_blank" rel="noopener">Drift</a>
+      <a href="previous/index.html#echo" target="_blank" rel="noopener">Echo</a>
+    </div>
+  </dialog>
   <div class="sr" role="status" id="announce"></div>
+  <dialog id="ankiPicker" aria-labelledby="ankiTitle">
+    <button class="close" aria-label="Close" autofocus><i data-icon="x"></i></button>
+    <h2 id="ankiTitle">Review with Anki</h2>
+    <p>Open Anki Desktop with <a href="https://ankiweb.net/shared/info/2055492159" target="_blank" rel="noopener noreferrer">AnkiConnect</a> on this computer. Your browser connects directly to your local collection.</p>
+    <form id="ankiForm">
+      <label hidden>API key<input id="ankiKey" type="password" autocomplete="off"></label>
+      <label hidden>Deck<select id="ankiDeck"></select></label>
+      <label hidden id="newOption">Include new cards<input id="includeNew" type="checkbox" role="switch"></label>
+      <p id="ankiStatus" role="status"></p>
+      <button id="ankiStart" class="primary">Review due cards</button>
+    </form>
+    <button id="demo" hidden>Return to demo</button>
+  </dialog>
   <dialog id="guide" aria-labelledby="guideTitle">
     <button class="close" aria-label="Close" autofocus><i data-icon="x"></i></button>
     <h2 id="guideTitle">How to review</h2>
@@ -79,17 +120,22 @@
       <div><dt>Undo last action</dt><dd><kbd>Backspace</kbd></dd></div>
       <div><dt>Hide answer</dt><dd><kbd>Esc</kbd></dd></div>
     </dl>
-    <p>With no answer open, Space reveals the word under your pointer or the next card. Hard, Good and Easy add a card to your collection. Your flame grows at 3, 5, 9 and 15 in a row.</p>
+    <p>With no answer open, Space reveals the word under your pointer or the next card. Hard, Good and Easy add a card to your collection. Your flame lights up at 3 in a row and grows at 5, 9 and 15.</p>
     <p>Finish a board to play its scene. Press Space to skip to the next board. Open your collection to replay scenes.</p>
     <h3>What happens on Again?</h3>
     <p>The card drifts away and comes back among fresh words, starting with the next board.</p>
+    <p class="ankiOnly">Anki saves each scheduled grade. Cards marked Practice only affect this session. Undo also reverses a saved grade in Anki. Restart resets the session and keeps saved grades.</p>
   </dialog>
   <dialog id="options" aria-labelledby="optionsTitle">
     <button class="close" aria-label="Close" autofocus><i data-icon="x"></i></button>
     <h2 id="optionsTitle">Review settings</h2>
     <label>Play the word on reveal<input id="autoplay" type="checkbox" role="switch"></label>
     <label>Reduce motion<input id="calm" type="checkbox" role="switch"></label>
-    <label>Hover delay <select id="delay"><option value="100">100 ms</option><option value="300" selected>300 ms</option><option value="600">600 ms</option><option value="1000">1 second</option></select></label>
+    <div class="timing">
+      <label for="delay">Hover delay</label>
+      <input id="delay" type="range" min="0" max="1000" value="100">
+      <label><input id="delayMs" aria-label="Hover delay in milliseconds" type="number" min="0" max="1000" value="100"> ms</label>
+    </div>
   </dialog>
   <dialog id="collection" aria-labelledby="collectionTitle">
     <button class="close" aria-label="Close" autofocus><i data-icon="x"></i></button>
