@@ -39,10 +39,6 @@ header {background:#fff; border-bottom:1px solid var(--line)}
 .top {height:80px; display:grid; grid-template-columns:1fr auto 1fr; align-items:center}
 .brand {display:flex; gap:11px; align-items:center; font-weight:780; font-size:22px; letter-spacing:-.9px}
 .brand img {width:33px; height:33px}
-nav {display:flex; background:#f3f3f9; border-radius:14px; padding:5px; gap:3px}
-nav button {width:109px; height:37px; font-size:14px; color:#626478; border-radius:10px}
-nav button:hover {background:#eae9f3}
-nav button[aria-pressed=true] {color:var(--violet); background:white; box-shadow:0 1px 5px #2623441c, 0 0 1px #26234418; font-weight:710}
 .tools, .actions {display:flex; align-items:center; justify-self:end; gap:6px; color:#515268; font-size:14px}
 .tools button, .actions button, .close {min-height:38px; padding:0 10px}
 .tools button:hover, .actions button:enabled:hover, .close:hover {color:var(--violet); background:#ecebf7}
@@ -73,14 +69,6 @@ h1 {font-size:clamp(24px,2.15vw,32px); font-weight:750; letter-spacing:-1.1px; d
 .number {left:15px; background:#f4f4f9; font-size:13px; font-weight:600; color:#797a90}
 .status {right:15px; color:var(--violet)}
 .status svg {width:19px; height:19px}
-.good {--state:var(--green); --tint:#ecf9f3; --border:#c5e9da}
-.hard {--state:#905508; --tint:#fff1d9; --border:#f4d394}
-.easy {--state:#225db3; --tint:#e8f2ff; --border:#b9d5fb}
-.again {--state:var(--red); --tint:#fff1f2; --border:#f4d2d9}
-.tile:is(.passed,.again) {background:var(--tint); border-color:var(--border); color:var(--state)}
-:is(.passed,.again) .status {background:var(--state); color:white; border-radius:50%}
-:is(.passed,.again) .status svg {width:16px; stroke-width:2.5}
-:is(.passed,.again) .number {color:var(--state); background:#ffffffa6}
 @media (hover:hover) {
   .tile:not(.selected):hover {border-color:#bbb0f6; box-shadow:0 4px 13px #4834a512}
 }
@@ -95,31 +83,14 @@ h1 {font-size:clamp(24px,2.15vw,32px); font-weight:750; letter-spacing:-1.1px; d
 [data-grade=easy]:hover {background:#225db3; color:white}
 [data-grade=again] {background:#ffebee; color:var(--red)}
 [data-grade=good] {background:#1a966f; color:white}
-[data-grade=again]:hover, body[data-pending=again] [data-grade=hard] {background:#fff1d9; color:#905508}
-[data-grade=hard]:hover {background:#a5610a; color:white}
-[data-grade=easy] {background:#e8f2ff; color:#225db3}
-[data-grade=easy]:hover {background:#225db3; color:white}
-[data-grade=again] {background:#d34756; color:white}
-[data-grade=good]:hover, body[data-pending=good] [data-grade=good] {background:#107452}
+[data-grade=good]:hover {background:#107452}
 @media (hover:hover) and (min-width: 761px) {
-  [data-mode=click] .selected:hover .quick {display:flex}
-  [data-mode=click] .selected:hover .term {transform:translateY(-5px)}
   [data-mode=hover] .selected .quick {display:flex; inset:0; height:auto; gap:0; border-radius:inherit; overflow:hidden}
   [data-mode=hover] .quick button {align-items:flex-end; padding-bottom:13px; background:transparent; color:var(--green)}
   [data-mode=hover] .quick button:first-child {color:var(--red)}
   [data-mode=hover] .quick button:hover {background:#1bb9791f}
   [data-mode=hover] .quick button:first-child:hover {background:#f855681c}
 }
-[data-mode=swipe] :is(.tile,.face) {touch-action:pan-y; cursor:grab}
-.tile.dragging {transform:translateX(var(--dx,0px)) rotate(calc(var(--dx,0px) / 13px * 1deg)); z-index:1; transition:none; box-shadow:0 8px 26px #28234824}
-[data-mode=swipe] .dragging .face {cursor:grabbing}
-[data-pending=good] .dragging {background:#d7f8ea; color:var(--green); border-color:#27a67a}
-[data-pending=again] .dragging {background:#ffe0e5; color:var(--red); border-color:#d34756}
-.dragging .status {color:inherit}
-:is([data-pending=again],[data-pending=good]) .dragging .status {width:auto; font-size:14px; font-weight:700}
-:is([data-pending=again],[data-pending=good]) .dragging .status svg {display:none}
-[data-pending=again] .dragging .status::after {content:'← Again'}
-[data-pending=good] .dragging .status::after {content:'Good →'}
 aside {overflow:hidden; display:flex; flex-direction:column; --pad:clamp(17px,1.85vw,26px); box-shadow:0 4px 16px #33216508, var(--shadow)}
 .scene {flex:1 0 clamp(145px,19vh,227px); max-height:min(246px,21.6vw); overflow:hidden; position:relative; background:#efeafa}
 .scene::before {content:''; width:100%; aspect-ratio:4/3; position:absolute; top:50%; transform:translateY(-50%); background:url(media/travel.png) var(--x) var(--y) / 300% 300%; scale:1.015; transform-origin:top}
@@ -145,19 +116,6 @@ p {color:var(--muted); font-size:15px; line-height:1.45}
 .grading svg {stroke-width:2.4}
 .grading.ratings {grid-template-columns:1fr .92fr 1.25fr .92fr; gap:6px}
 .ratings button {font-size:clamp(13px,1.1vw,15px); border-radius:10px}
-.breakdown {display:flex; gap:5px; margin-bottom:9px}
-.breakdown span {padding:6px 9px; border-radius:9px; background:var(--tint); color:var(--state); font-size:13px; font-weight:600}
-.breakdown strong {display:block; font-size:18px}
-.receipt {display:flex; align-items:center; justify-content:center; gap:6px; color:var(--state); font-size:15px; background:var(--tint)}
-.primary {background:var(--violet); color:white}
-.primary:hover {background:#5036b9}
-.secondary {background:var(--soft); color:var(--violet)}
-.secondary:hover {background:#ded7ff}
-.empty {display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; margin:auto; padding:24px; gap:12px}
-.empty p {max-width:240px; margin-bottom:11px}
-.empty button {padding:0 20px; min-width:180px}
-.stack {display:grid; place-items:center; width:72px; height:72px; background:var(--soft); color:var(--violet); border-radius:24px; margin-bottom:10px}
-.stack svg {width:36px; height:36px}
 .tips {display:flex; align-items:center; justify-content:space-between; color:var(--muted); margin-top:26px; padding-bottom:26px; gap:12px; font-size:14px}
 #hint, .keys, .keys > span {display:flex; align-items:center; gap:9px}
 #hint svg {color:var(--violet)}
@@ -197,7 +155,6 @@ select {border:1px solid var(--line); border-radius:8px; background:white; paddi
 @media(min-width:761px) and (max-width:930px) {
   #meter, #help span {display:none}
   .board {gap:12px}
-  nav button {width:92px}
   .actions button {font-size:13px; gap:5px}
   .tile {border-radius:14px}
   .term {font-size:17px; overflow-wrap:anywhere; hyphens:auto}
@@ -225,9 +182,6 @@ select {border:1px solid var(--line); border-radius:8px; background:white; paddi
   .brand img {width:27px; height:27px}
   .tools {gap:0; font-size:13px}
   #settings {height:32px; min-height:32px; width:32px; margin-left:0}
-  nav {grid-row:2; grid-column:1/-1; padding:3px; border-radius:12px}
-  nav button {height:34px; flex:auto; font-size:13px}
-  nav svg {width:17px; height:17px}
   h1 {font-size:20px; gap:8px; letter-spacing:-.6px}
   .flag {width:22px; height:16px; border-radius:3px}
   .bar {padding:14px 0 11px; gap:6px; justify-content:space-between}
@@ -245,7 +199,6 @@ select {border:1px solid var(--line); border-radius:8px; background:white; paddi
   .number {left:5px}
   .status {right:5px}
   .status svg {width:13px}
-  .dragging .status::after {font-size:10px}
   .term {font-size:clamp(13px,3.8vw,19px); overflow-wrap:anywhere; hyphens:auto}
   aside {--pad:14px; display:grid; grid-template-columns:1fr; position:relative; border-radius:15px; min-height:240px}
   .scene {position:absolute; top:14px; left:14px; width:26%; height:76px; border-radius:10px}
@@ -264,10 +217,6 @@ select {border:1px solid var(--line); border-radius:8px; background:white; paddi
   .grading > * {height:45px; font-size:15px}
   .tips {margin-top:12px; padding-bottom:0; font-size:13px; justify-content:center; text-align:center}
   .keys {display:none}
-  .empty {gap:7px; padding:14px}
-  .empty p {margin-bottom:4px}
-  .stack {width:45px; height:45px; border-radius:14px; margin:0}
-  .stack svg {width:26px; height:26px}
 }
 @media(max-width:760px) and (max-height:740px) {
   .bar {padding:9px 0}

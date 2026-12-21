@@ -44,73 +44,11 @@ const effects = (() => {
     }
   }
 
-  function fly(card, x, y, width) {
-    const pack = document.querySelector('.pack')
-    const rect = pack.getBoundingClientRect()
-    const dx = rect.left + rect.width/2 - x
-    const dy = rect.top + rect.height/2 - y
-    const tilt = dx > 0 ? 1 : -1
-    const frames = Array.from({length:26}, (_,i) => {
-      const t = i / 25
-      const u = t*t*(3-2*t)
-      const tx = dx*u + 4*t*(1-t)*tilt*42
-      const ty = dy*u - 4*t*(1-t)*Math.min(95, y/4)
-      const scale = 1 - (1-rect.width/width) * (1 - (1-t)**2)
-      const rotation = tilt * (19*Math.sin(t*Math.PI) - 5*t)
-      return {transform:`translate(${tx}px,${ty}px) rotate(${rotation}deg) scale(${scale})`}
-    })
-    animate(card, frames, 470)
-    animate(pack, [{transform:'scale(1)'},{transform:'scale(.8,1.1)'},{transform:'scale(1.3,.85)'},{transform:'scale(.96,1.08)'},{transform:'scale(1)'}], 290, 400, false)
-    burst(x+dx,y+dy,42,10,420)
-  }
-
-  function reward(tile, mode, index, total) {
-    if (calm() || !tile || !tile.animate) return
-    const {left, top, width, height} = tile.getBoundingClientRect()
-    const x = left + width/2, y = top + height/2
-    const delay = index * 62
-    const card = element('prize ' + mode, left, top)
-    card.style.width = width+'px'
-    card.style.height = height+'px'
-    card.innerHTML = '<span>' + tile.querySelector('.term [lang]').textContent + '</span>' + icon('check')
-    if (mode === 'stack') {
-      fly(card, x, y, width)
-    } else if (mode === 'pop') {
-      animate(card, [
-        {transform:'scale(1)', offset:0},
-        {transform:'scale(.92,1.04)', offset:.2},
-        {transform:'scale(1.07,1.06)', offset:.45},
-        {transform:'scale(.08) rotate(7deg)', opacity:1, offset:.86},
-        {transform:'scale(0)',opacity:0}
-      ], 275)
-      const ring = element('ring',x,y)
-      ring.style.width = height + 'px'
-      animate(ring,[{transform:'scale(.04)',opacity:1},{transform:'scale(1.4)',opacity:0}],340,185)
-      burst(x,y,Math.min(width*.59,135),18,175)
-    } else if (mode === 'puzzle') {
-      animate(card, [
-        {transform:'perspective(650px) rotateY(0deg)', background:'#efecff',color:'#563bd2'},
-        {transform:'perspective(650px) rotateY(-12deg) scale(1.02)', offset:.25},
-        {transform:'perspective(650px) rotateY(88deg) scale(.75)',opacity:1,offset:.85},
-        {transform:'perspective(650px) rotateY(92deg) scale(.72)',opacity:0}
-      ], 360, delay)
-      burst(x,y,Math.min(93,height*.55),8,225+delay)
-    } else {
-      card.remove()
-      burst(x,y,Math.min(width*.45,85),9,0)
-    }
-    if (total && index === total-1) {
-      const board = document.querySelector('#grid').getBoundingClientRect()
-      for (const pos of [.18,.5,.82]) {
-        burst(board.left + board.width*pos,board.top+board.height*.42,Math.min(178,board.width*.24),18,delay+475+pos*180)
-      }
-    }
-  }
   function clear() {
     for (const animation of running) animation.cancel()
     document.querySelectorAll('.fx').forEach(el=>el.remove())
   }
   reduce.addEventListener('change',clear)
   document.querySelector('#calm').addEventListener('change',clear)
-  return {reward,clear,calm,animate,element,burst}
+  return {clear,calm,animate,element,burst}
 })()

@@ -9,18 +9,12 @@ const boards = ['Riverside town','Alpine railway','North Sea coast','Winter mark
 const heat = [
   [0,'Streak'],[1,'Spark'],[3,'Heating up'],[5,'On fire'],[9,'Blazing'],[15,'Blue flame']
 ]
-const choices = {
-  fade: 'Fade clears the tile. The word returns in two boards.',
-  drift: 'Drift floats the word away. It returns on the next board.',
-  echo: 'Echo leaves a brief hint. The word returns in two boards.'
-}
 const grid = $('#grid')
 const answer = $('#answer')
 const player = new Audio()
 const touch = matchMedia('(hover:none)')
 const historyStack = []
-let variant = Object.hasOwn(choices, location.hash.slice(1)) ? location.hash.slice(1) : 'fade'
-let hoverTimer, dealTimer, hintTimer, audioTarget
+let hoverTimer, dealTimer, audioTarget
 let state = initial()
 let keyboardFocus = false
 
@@ -60,21 +54,6 @@ function advance() {
   state.order = next
   state.done = []
   state.active = state.last = null
-}
-
-function chooseVariant(name, explain = true) {
-  variant = name
-  for (const btn of document.querySelectorAll('nav button')) {
-    btn.setAttribute('aria-pressed', btn.dataset.option === name)
-  }
-  clearTimeout(hintTimer)
-  const hint = $('#hintText')
-  const standard = touch.matches ? 'Tap a card to reveal its answer.' : 'Hover to reveal. Click left for Again or right for Good.'
-  hint.textContent = explain ? choices[name] : standard
-  if (explain) {
-    hintTimer = setTimeout(() => {hint.textContent = standard}, 4200)
-    history.replaceState(null,'','#'+name)
-  }
 }
 
 function stopAudio() {
@@ -265,17 +244,15 @@ function collect(rect,id) {
 
 function again(rect,id) {
   if (effects.calm()) return
-  const ghost = effects.element('return '+variant,rect.left,rect.top)
+  const ghost = effects.element('return drift',rect.left,rect.top)
   ghost.style.width = rect.width+'px'
   ghost.style.height = rect.height+'px'
   ghost.innerHTML = `<b lang="de">${words[id].word}</b><span>${words[id].meaning}</span>`
-  if (variant==='echo') {
-    effects.animate(ghost,[{opacity:1},{opacity:.91,offset:.78},{opacity:0}],1650)
-  } else if (variant==='drift') {
-    effects.animate(ghost,[{opacity:1,transform:'none'},{opacity:.9,transform:'translate(6%, -15%) scale(.88) rotate(4deg)'},{opacity:0,transform:'translate(-10%, -80%) scale(.5) rotate(-12deg)'}],485)
-  } else {
-    effects.animate(ghost,[{opacity:1},{opacity:0}],195)
-  }
+  effects.animate(ghost,[
+    {opacity:1,transform:'none'},
+    {opacity:.9,transform:'translate(6%, -15%) scale(.88) rotate(4deg)'},
+    {opacity:0,transform:'translate(-10%, -80%) scale(.5) rotate(-12deg)'}
+  ],485)
 }
 
 function rate(grade) {
@@ -291,7 +268,7 @@ function rate(grade) {
     state.saved.push({id,grade})
   } else {
     state.streak = 0
-    state.repeats.push({id,board:state.board+(variant==='drift'?1:2)})
+    state.repeats.push({id,board:state.board+1})
   }
   state.done.push(id)
   state.active = null
@@ -410,11 +387,6 @@ $('#contents').onclick = e=>{
 }
 $('#help').onclick = ()=>openDialog($('#guide'))
 $('#settings').onclick = ()=>openDialog($('#options'))
-$('nav').onclick = e=>{
-  const option = e.target.closest('button')?.dataset.option
-  if (option) chooseVariant(option)
-}
-
 document.addEventListener('pointerdown', ()=>{keyboardFocus=false})
 document.addEventListener('keydown',e=>{
   if (e.key==='Tab') keyboardFocus = true
@@ -440,8 +412,5 @@ document.addEventListener('keydown',e=>{
   e.preventDefault()
 })
 window.addEventListener('blur',stopHover)
-window.addEventListener('hashchange',()=>{
-  if (Object.hasOwn(choices,location.hash.slice(1))) chooseVariant(location.hash.slice(1))
-})
-chooseVariant(variant,false)
+$('#hintText').textContent = touch.matches ? 'Tap a card to reveal its answer.' : 'Hover to reveal. Click left for Again or right for Good.'
 resetView()

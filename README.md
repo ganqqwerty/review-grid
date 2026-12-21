@@ -2,7 +2,7 @@
 
 Open [index.html](index.html) in a browser. All files load locally. You can also run `python3 -m http.server 4173 --bind 127.0.0.1` from this folder and open [the local page](http://127.0.0.1:4173/).
 
-This prototype uses nine German travel cards. It keeps grades in memory until you reload the page. It does not read or change your Anki collection. [Anki Flashcards Grid Preview](https://github.com/SamMed05/anki_cards_grid_preview) inspired the grid.
+This prototype uses 45 German travel cards. It keeps grades in memory until you reload the page. It does not read or change your Anki collection. [Anki Flashcards Grid Preview](https://github.com/SamMed05/anki_cards_grid_preview) inspired the grid.
 
 ## Hover and uncover
 
@@ -13,17 +13,7 @@ Start [the current demo](index.html). Hover to reveal a word and its meaning. Cl
 - A correct answer lights the flame. At 3, 5, 9 and 15 in a row it grows hotter. A new board keeps the streak. Again resets the flame and leaves your collection intact.
 - The demo cycles through 45 words and five pictures. It mixes repeat words among new cards. It usually reserves up to three places for repeats and can use more when it runs out of fresh words.
 
-### Compare three ways to handle Again
-
-Switch at the top of the page at any time. Each choice affects the next word you mark Again. The timing below is the earliest board where the word can return.
-
-| Option | What you see | Earliest return |
-| --- | --- | --- |
-| [Fade](index.html#fade) | The card fades out quietly. | Two boards later |
-| [Drift](index.html#drift) | The card floats up and away. | Next board |
-| [Echo](index.html#echo) | The word and meaning linger briefly on the picture. | Two boards later |
-
-To compare the effects, try one word with each option on the same board. There is no count or pile of misses. Reduced motion skips all three exit animations and keeps their retry timing.
+Again makes the card drift away. It returns among fresh words starting on the next board. There is no count or pile of misses.
 
 ## Grade a card
 
@@ -38,52 +28,20 @@ Use **Q W E**, **A S D**, and **Z X C** to select cards by row. When no answer i
 
 The current demo only counts progress and successes. It does not schedule future reviews in Anki.
 
-## Earlier demos
-
-[Open the six previous designs](demos.html). They use the original nine words and show a summary at the end of a round.
-
-Start with whatever looks easy. All nine words stay in place until you grade them. You can keep reading the harder ones as you work. Turn on **Reduce motion** in Settings if you want to skip the effects. The app also follows your device’s reduced motion setting.
-
-| Mode | How to check a word | How to grade |
-| --- | --- | --- |
-| [Stack](demos.html#stack) | Point at a word and press Space or tap the word. | Press Space again for Good or pick a grade. You can also hold the mouse button or a finger on the card and release after the check appears for Good. |
-| [Pop](demos.html#pop) | Press a card’s letter or tap the card. | Press the same letter or tap the same card again for Good. All four grade keys also work. |
-| [Puzzle](demos.html#puzzle) | Open several answers by clicking or pressing their letters. Select a word again to close it. | Press 1, 2 or 4 to grade the current card. Space and 3 give Good to all open cards together. Esc closes everything without grading. |
-
-**Backspace** undoes a grade or a whole group. **R** plays the word. **T** plays the example. Press **?** for help. A retry keeps the solved positions clear and lets you finish the picture. The original three modes are also available.
-
-## What to compare
-
-Use Restart before each test. Try the same set of easy words, then the harder ones. See if you can keep your eyes on the board, avoid revealing words by mistake, and continue while the reward plays.
-
-- Stack tests one hold and release per known word. It may favor fast review, but releasing by mistake can record a wrong grade.
-- Pop tests two presses on the same key without any pointer travel. It requires learning the key positions.
-- Puzzle tests whether one confirmation for a group saves effort. Three easy cards take four actions. Check the open cards before you collect them.
+**R** plays the word. **T** plays the example. Press **?** for help. Turn on **Reduce motion** in Settings to skip effects.
 
 ## Research behind the demos
 
-[Large A/B tests in two casual games](https://grail.cs.washington.edu/projects/game-abtesting/chi2011/chi2011.pdf) found players spent more time playing with animations. The authors point out that animations also helped explain what happened in the game. In Stack, the animation shows where the word went.
+[Large A/B tests in two casual games](https://grail.cs.washington.edu/projects/game-abtesting/chi2011/chi2011.pdf) found players spent more time playing with animations. The authors point out that animations also helped explain what happened in the game. In Review Grid, the animation shows where the word went.
 
 [A CHI 2024 study](https://people.csail.mit.edu/dkao/pdf/3613904.3642656.pdf) found that feedback tied to success helped people feel competent. Hard, Good and Easy earn the effect. Again marks a word for another try. [A separate experiment](https://www.sciencedirect.com/science/article/pii/S1875952118300879) found that moderate and high amounts of feedback worked better than either extreme in an action game. These demos keep movement brief and let you choose the next word immediately.
 
 These studies measured game experience and behavior. They do not establish whether any of the three designs improve recall. The learner judges each answer.
 
-## Original interactions
-
-| Mode | Reveal | Grade |
-| --- | --- | --- |
-| Click | Click or tap any word. | Choose any of the four grades. Again and Good also appear on the card. |
-| Hover | Rest the pointer on the card for 300 ms. | Click anywhere in its left half for **Again** or its right half for **Good**. Touch screens use tap to reveal. |
-| Swipe | Press a card and keep holding it. | Slide left for **Again** or right for **Good**. Release when the grade appears. Move back to the start before releasing to cancel. |
-
-For a quick comparison, try the same three cards in each mode. Check whether you can keep your eyes on the card, how often you reveal an answer by accident, and whether you can grade comfortably with one hand.
-
-Settings control the hover delay, automatic audio, and automatic reveal of the next answer. Both automatic actions start off. In the original modes, select a graded card to change its grade. At the end of a round, you can review just the cards you missed.
-
 ## Files and assets
 
 - `effects.js` animates temporary copies of the cards so the board stays responsive.
-- `journey.js` controls the current demo. `review.js` controls the older demos. `cards.js` contains the original words and `words.js` adds 36 more. Audio files for the added words live in `media/words/`. The s suffix marks a sentence recording. The first nine cards use the 3 × 3 sheet in reading order.
+- `journey.js` controls the current demo. `cards.js` contains the original words and `words.js` adds 36 more. Audio files for the added words live in `media/words/`. The s suffix marks a sentence recording. The first nine cards use the 3 × 3 sheet in reading order.
 - `media/0.mp3` through `media/8.mp3` contain the words. Files 9 through 17 contain the matching sentences. I used the German Anna voice in macOS for these local demo clips.
 - [DM Sans](media/DM-Sans-LICENSE.txt) and [Lucide](media/lucide-LICENSE.txt) ship with their licenses.
 - I used the built-in image generation tool to make [the picture sheet](media/travel.png). The full prompt follows.
