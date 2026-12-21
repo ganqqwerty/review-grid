@@ -4,6 +4,10 @@ Review nine language cards at once. Pick the easiest words first and leave the o
 
 [Try Review Grid](https://review-grid.ganqturgon.chatgpt.site/) with 45 German travel cards. You can also connect Anki Desktop on the same computer. The app runs in your browser and sends grades directly to AnkiConnect.
 
+[![The learner picks words in any order, marks one for another try and uncovers the polar bear before the next board appears.](docs/images/review.gif)](https://review-grid.ganqturgon.chatgpt.site/)
+
+[Desktop screenshot](docs/images/desktop.png) · [Phone screenshots](#review-on-a-phone) · [Keyboard shortcuts](#grade-a-card)
+
 ## Review your Anki cards
 
 1. Open Anki Desktop with [AnkiConnect](https://ankiweb.net/shared/info/2055492159) installed. Leave Anki on the deck list.
@@ -37,6 +41,29 @@ Start [the current demo](index.html). By default, hover to reveal a word and its
 Cards without pictures give the text more room. The collection shows a small initial on a tinted card or a speaker for a listening prompt. On the first demo board, try **W** for text only and **Q** for a picture.
 
 Again makes the card drift away. It returns among fresh words starting on the next board.
+
+## Review on a phone
+
+Tap a word to see the answer. Grade it with the buttons below the example. Tap **Collected** to [browse your cards](docs/images/mobile-collection.png) and replay their audio.
+
+| Reveal a word | Build a streak | Finish the board |
+| :---: | :---: | :---: |
+| ![The answer for der See with its pronunciation, translation and example](docs/images/mobile-review.png) | ![Five correct answers uncover part of a wave and light the streak counter](docs/images/mobile-streak.png) | ![A polar bear surfs the wave after the ninth card](docs/images/mobile-finish.png) |
+
+<details>
+<summary>Preview all six bear animations</summary>
+
+Choose **Bear scenes** in the app to play one at a time. Turn on **Reduce motion** in Settings to skip the animations during review.
+
+| The big flex | One more thing | Polar distortion |
+| :---: | :---: | :---: |
+| ![The bear flexes for photographers and splits his shirt](docs/images/flex.gif) | ![The bear presents the bearPhone as the stage erupts behind him](docs/images/keynote.gif) | ![The bear plays a solo with a drummer and smashes his guitar](docs/images/concert.gif) |
+
+| Big swell | Moonlit duel | Awakening |
+| :---: | :---: | :---: |
+| ![The bear jumps off a wave and lands in the spray](docs/images/surf.gif) | ![The bear wins a moonlit sword fight in a flash](docs/images/duel.gif) | ![The bear levitates as a golden spirit appears above him](docs/images/meditation.gif) |
+
+</details>
 
 ## Grade a card
 
