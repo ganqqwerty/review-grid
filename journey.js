@@ -816,7 +816,7 @@ document.addEventListener('keydown',e=>{
   const letter = key==='Y' && e.code==='KeyZ'?'Z':key
   if (key.length===1 && keys.includes(letter)) {
     const id = state.order[keys.indexOf(letter)]
-    pick(id)
+    pick(id === state.active ? null : id)
   } else if (busy) {
     if (key === 'ESCAPE') pick(null)
     if (key === ' ' || key === 'BACKSPACE') e.preventDefault()

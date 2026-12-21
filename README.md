@@ -36,7 +36,7 @@ Again makes the card drift away. It returns among fresh words starting on the ne
 
 ## Grade a card
 
-Use **Q W E**, **A S D**, and **Z X C** to reveal and highlight cards by row in either mode. Press **Esc** to hide an answer. When no answer is open, **Space** reveals the word under the pointer or the next ungraded card. Press a grade key once the answer is open.
+Use **Q W E**, **A S D**, and **Z X C** to reveal and highlight cards by row in either mode. Press the same key again or **Esc** to hide the answer without grading. When no answer is open, **Space** reveals the word under the pointer or the next ungraded card. Press a grade key once the answer is open.
 
 | Key | Grade |
 | --- | --- |
