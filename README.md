@@ -9,7 +9,7 @@
 
 The browser calls `http://127.0.0.1:8765` on the computer where you open the page. If Anki blocks your site, open **Tools → Add-ons → AnkiConnect → Config**. Add the exact site origin, `https://review-grid.ganqturgon.chatgpt.site`, to `webCorsOriginList` and restart Anki. Keep `webBindAddress` set to `127.0.0.1`.
 
-Each board uses up to nine cards from the deck and its subdecks. The grid searches for due cards first. These searches can exceed Anki’s daily limits. Hover reveals the answer and the two grading zones on every card. When you select a long question, picture or listening card by touch or keyboard, press **Space** or **Show answer** to reveal it. Use Anki for templates that need scripts.
+Each board uses up to nine cards from the deck and its subdecks. The grid searches for due cards first. These searches can exceed Anki’s daily limits. Every card opens directly to its answer, including long questions, pictures and listening cards. Use Anki for templates that need scripts.
 
 - **Again** brings a missed card back among fresh cards. If Anki has scheduled it for later, the grid marks it **Practice**. Practice grades affect your streak and collection only. When you finish, **Keep practicing** cycles through the cards from this session. If you open a deck with nothing due, **Practice this deck** uses up to 45 cards.
 - **Undo** or **Backspace** restores the last action, even across boards. For a saved grade, the grid checks the latest review before using Anki’s collection-wide Undo. Leave Anki on the deck list and avoid other edits during review. If you switch windows, undo the grade in Anki first, then use **Undo** here to restore the grid.
@@ -23,7 +23,7 @@ Choose **Previous demos** below the board for the [six original review modes](ht
 
 ## Hover and uncover
 
-Start [the current demo](index.html). Hover to reveal a word and its meaning. Click the left half for Again or the right half for Good. On a touch screen, tap first and use the grade buttons. You can also use the keys below. Hover opens an answer after 100 ms. In Settings, use the slider or enter a delay from 0 to 1,000 ms. Set it to 0 for an instant reveal.
+Start [the current demo](index.html). By default, hover to reveal a word and its meaning. Choose **Settings → Flip cards → Click** to require a click instead. The browser remembers that choice. Once the card is open, click the left half for Again or the right half for Good. On a touch screen, tap first and use the grade buttons. You can also use the keys below. Hover opens an answer after 100 ms. In Settings, use the slider or enter a delay from 0 to 1,000 ms. Set it to 0 for an instant reveal.
 
 - Every grade uncovers part of the scene. The bear holds still until you grade the last card. Then the scene plays and the next board deals automatically. Press **Space** or choose **Next board** to skip the scene.
 - Hard, Good and Easy send a card to your collection. Select the collection to hear the words again or replay scenes you have unlocked. Choose **Bear scenes** in the header to preview all six at any time.
@@ -36,7 +36,7 @@ Again makes the card drift away. It returns among fresh words starting on the ne
 
 ## Grade a card
 
-Use **Q W E**, **A S D**, and **Z X C** to select cards by row. When no answer is open, **Space** reveals the word under the pointer or the next ungraded card. Press a grade key once the answer is open.
+Use **Q W E**, **A S D**, and **Z X C** to reveal and highlight cards by row in either mode. Press **Esc** to hide an answer. When no answer is open, **Space** reveals the word under the pointer or the next ungraded card. Press a grade key once the answer is open.
 
 | Key | Grade |
 | --- | --- |

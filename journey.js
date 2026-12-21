@@ -15,7 +15,12 @@ const player = new Audio()
 const touch = matchMedia('(hover:none)')
 const historyStack = []
 let hoverTimer, dealTimer, audioTarget
-let waitingHover = null
+let pendingPick = null
+const clickFlip = $('#clickFlip')
+const flipKey = 'review-grid.flip'
+try {
+  if (localStorage.getItem(flipKey) === 'click') clickFlip.checked = true
+} catch {} // Storage is optional when the page runs locally.
 let state = initial()
 let keyboardFocus = false
 
@@ -26,7 +31,6 @@ const includeNew = $('#includeNew')
 let busy = false
 let blocked = false
 let audioRequest = 0
-let promptId = null
 const picker = $('#ankiPicker')
 const deckSelect = $('#ankiDeck')
 const keyInput = $('#ankiKey')
@@ -42,7 +46,7 @@ function boardComplete() {
 }
 
 function setBusy(value, {savingGrade = false} = {}) {
-  busy = value
+  busy = value && (savingGrade ? 'grade' : 'board')
   // Keep tracking the mouse over this board while Anki saves one grade.
   $('main').inert = value && !savingGrade
   $('.bar').inert = $('.rail').inert = $('header').inert = $('footer').inert = value
@@ -243,7 +247,7 @@ function initial() {
 }
 
 function remember(review = null) {
-  historyStack.push({state:structuredClone(state),review,promptId,paused})
+  historyStack.push({state:structuredClone(state),review,paused})
   if (historyStack.length > 100) historyStack.shift()
 }
 
@@ -313,7 +317,6 @@ async function play(id, sentence = false, button = null) {
     if (request === audioRequest) {
       stopAudio()
       $('#announce').textContent = 'Could not play audio.'
-      if (promptId === id) $('#answer h2').textContent = 'Could not play audio'
     }
   }
 }
@@ -378,18 +381,18 @@ function makeGrid(deal = false) {
     const i = state.order.indexOf(id)
     // A fresh deal under a resting mouse must not reveal the next answer.
     tile.addEventListener('pointermove', e => {
-      if (blocked || e.pointerType !== 'mouse' || e.buttons || state.active === id ||
-          state.done.includes(id) || hoverTimer || waitingHover === id || $('dialog[open]')) return
+      if (clickFlip.checked || blocked || e.pointerType !== 'mouse' || e.buttons || state.active === id ||
+          state.done.includes(id) || hoverTimer || pendingPick?.id === id || $('dialog[open]')) return
       const delay = $('#delay').valueAsNumber
-      if (delay === 0) hoverAnswer(id)
-      else hoverTimer = setTimeout(()=>hoverAnswer(id), delay)
+      if (delay === 0) pick(id, true)
+      else hoverTimer = setTimeout(()=>pick(id, true), delay)
     })
     tile.addEventListener('pointerleave', stopHover)
     tile.onclick = e => {
-      if (busy || blocked || state.done.includes(id)) return
+      if (blocked || state.done.includes(id)) return
       const grade = e.target.closest('[data-grade]')?.dataset.grade
       if (grade && state.active === id) rate(grade)
-      else reveal(id === state.active ? null : id, {fromMouse:e.pointerType === 'mouse'})
+      else pick(id)
     }
     if (deal && !effects.calm()) {
       effects.animate(tile,[
@@ -401,41 +404,30 @@ function makeGrid(deal = false) {
   }
 }
 
-function hoverAnswer(id) {
-  hoverTimer = null
-  if (busy) waitingHover = id
-  else reveal(id, {fromMouse:true})
-}
-
 function stopHover() {
   clearTimeout(hoverTimer)
   hoverTimer = null
-  waitingHover = null
+  if (pendingPick?.hover) pendingPick = null
 }
 
-function reveal(id, {fromMouse = false} = {}) {
+// Mouse, touch and position keys all reveal the same gradeable answer.
+// During a save, keep the latest selection but never queue a grade.
+function pick(id, hover = false) {
   stopHover()
-  if (busy || blocked || id === undefined || boardComplete() || state.done.includes(id)) return
-  stopAudio()
-  state.last = null
-  const showFront = !fromMouse && ankiDeck && id != null && promptId !== id && needsPrompt(id)
-  promptId = showFront ? id : null
-  state.active = showFront ? null : id
-  renderCards()
-  if (showFront) {
-    $('#announce').textContent = words[id].word
-    if (words[id].audioFront) play(id)
+  if (blocked || id === undefined || boardComplete() || state.done.includes(id)) return
+  if (busy) {
+    if (busy === 'grade') pendingPick = id === state.active || id == null ? null : {id,hover}
     return
   }
+  if (state.active === id && id != null) return
+  stopAudio()
+  state.last = null
+  state.active = id
+  renderCards()
   if (id != null) {
     $('#announce').textContent = words[id].word + ', ' + words[id].meaning
-    if ($('#autoplay').checked || (fromMouse && words[id].audioFront)) play(id)
+    if ($('#autoplay').checked || words[id].audioFront) play(id)
   }
-}
-
-function needsPrompt(id) {
-  const front = grid.querySelector('[data-id="'+id+'"] .term > span:first-child')
-  return words[id].audioFront || words[id].frontImage || front.scrollHeight > front.clientHeight + 1
 }
 
 function loadImage(card,filename) {
@@ -457,23 +449,11 @@ function renderCards() {
     const id = +tile.dataset.id
     tile.classList.toggle('cleared',state.done.includes(id))
     tile.classList.toggle('selected',state.active === id)
-    tile.classList.toggle('prompt',promptId === id)
     tile.querySelector('.face').setAttribute('aria-expanded',state.active === id)
-  }
-  if (promptId != null) {
-    const card = words[promptId]
-    answer.innerHTML = `<div class="ankiDetails">
-      ${card.frontImage ? '<img class="ankiImage" hidden alt="Question">' : ''}
-      <div class="headline"><h2>${escapeText(card.word)}</h2>
-      ${card.audioFront ? '<button id="word" aria-label="Replay (R)">'+icon('volume-2')+'</button>' : ''}</div>
-      </div><div class="grading ratings"><button class="continue" data-reveal>Show answer (Space)</button></div>`
-    loadImage(card,card.frontImage)
-    return
   }
   const id = state.active ?? state.last
   if (id == null) {
-    let intro = touch.matches ? 'Tap a word to see its meaning. Choose a grade to uncover part of the picture.'
-      : 'Hover over any word to reveal it. Click the left half for Again or the right half for Good.'
+    let intro = revealInstructions()
     if (state.practice) intro = 'These grades count toward your streak and collection. Reload to check Anki for due cards.'
     else if (ankiDeck) intro = 'Choose a card to review. Anki saves each scheduled grade.'
     let cover = ''
@@ -617,6 +597,7 @@ async function rate(grade) {
       review = {...receipt,version}
     } catch (error) {
       stopHover()
+      pendingPick = null
       sessionMessage('Review paused',error.message)
       return
     } finally {
@@ -645,8 +626,10 @@ async function rate(grade) {
     if (state.streak >= heat[1][0]) lightFlame()
   } else again(rect,id)
   $('#announce').textContent = words[id].word+', '+grade
+  const nextPick = pendingPick
+  pendingPick = null
   if (boardComplete()) finishBoard()
-  else if (waitingHover != null) hoverAnswer(waitingHover)
+  else if (nextPick) pick(nextPick.id)
 }
 
 function deal() {
@@ -676,8 +659,8 @@ function finishBoard() {
   }, effects.calm()?0:390)
 }
 
-function resetView(deal = false, prompt = null) {
-  promptId = prompt
+function resetView(deal = false) {
+  pendingPick = null
   paused = null
   blocked = grid.inert = false
   stopHover()
@@ -710,7 +693,7 @@ async function undo() {
   }
   historyStack.pop()
   state = entry.state
-  resetView(false,entry.promptId)
+  resetView()
   if (entry.paused) {
     clearTimeout(dealTimer)
     sessionMessage(entry.paused.title,entry.paused.detail,entry.paused.offerPractice)
@@ -719,9 +702,8 @@ async function undo() {
 
 function next() {
   if (boardComplete()) return
-  if (promptId != null) return reveal(promptId)
   const pointed = grid.querySelector('.tile:hover:not(.cleared)')
-  reveal(pointed ? +pointed.dataset.id : state.order.find(id=>!state.done.includes(id)))
+  pick(pointed ? +pointed.dataset.id : state.order.find(id=>!state.done.includes(id)))
 }
 
 $('#reload').onclick = () => loadBoard()
@@ -749,10 +731,9 @@ answer.onclick = e => {
   if (button.dataset.grade) rate(button.dataset.grade)
   if (button.hasAttribute('data-reload')) loadBoard()
   if (button.hasAttribute('data-practice')) practice()
-  if (button.hasAttribute('data-reveal')) reveal(promptId)
   if (button.hasAttribute('data-next')) next()
   if (button.hasAttribute('data-skip')) deal()
-  if (['word','sentence'].includes(button.id)) play(promptId ?? state.active ?? state.last,button.id==='sentence')
+  if (['word','sentence'].includes(button.id)) play(state.active ?? state.last,button.id==='sentence')
 }
 
 function showCollection(pictures) {
@@ -825,7 +806,7 @@ $('#settings').onclick = ()=>openDialog($('#options'))
 document.addEventListener('pointerdown', ()=>{keyboardFocus=false})
 document.addEventListener('keydown',e=>{
   if (e.key==='Tab') keyboardFocus = true
-  if (busy || (blocked && e.key !== 'Backspace' && e.key !== '?') || $('dialog[open]') || e.metaKey || e.altKey || e.ctrlKey) return
+  if (busy === 'board' || (blocked && e.key !== 'Backspace' && e.key !== '?') || $('dialog[open]') || e.metaKey || e.altKey || e.ctrlKey) return
   if (e.key===' ' && keyboardFocus && e.target.matches('button')) return
   if (e.repeat) {
     if (e.key===' ') e.preventDefault()
@@ -835,13 +816,17 @@ document.addEventListener('keydown',e=>{
   const letter = key==='Y' && e.code==='KeyZ'?'Z':key
   if (key.length===1 && keys.includes(letter)) {
     const id = state.order[keys.indexOf(letter)]
-    reveal(id===state.active?null:id)
+    pick(id)
+  } else if (busy) {
+    if (key === 'ESCAPE') pick(null)
+    if (key === ' ' || key === 'BACKSPACE') e.preventDefault()
+    return
   } else if (/^[1-4]$/.test(key)) rate(grades[Number(key)-1].toLowerCase())
   else if (key===' ' && boardComplete()) deal()
   else if (key===' ') state.active==null ? next() : rate('good')
-  else if (key==='ESCAPE') reveal(null)
+  else if (key==='ESCAPE') pick(null)
   else if (key==='BACKSPACE') undo()
-  else if (key==='R' || key==='T') play(promptId ?? state.active ?? state.last,key==='T')
+  else if (key==='R' || key==='T') play(state.active ?? state.last,key==='T')
   else if (key==='?') openDialog($('#guide'))
   else return
   keyboardFocus = false
@@ -849,6 +834,7 @@ document.addEventListener('keydown',e=>{
 })
 window.addEventListener('blur',() => {
   focusVersion++
+  pendingPick = null
   stopHover()
 })
 const delay = $('#delay'), delayMs = $('#delayMs')
@@ -858,5 +844,27 @@ delayMs.oninput = () => {
 }
 delayMs.onchange = () => { delayMs.value = delay.value }
 
-$('#hintText').textContent = touch.matches ? 'Tap a card to reveal its answer.' : 'Hover to reveal. Click left for Again or right for Good.'
+function revealInstructions() {
+  if (touch.matches) return 'Tap a card to reveal its answer. Then choose a grade.'
+  const action = clickFlip.checked ? 'Click a card' : 'Hover over a card'
+  return action+' to reveal its answer. Click the left half for Again or the right half for Good.'
+}
+
+function updateFlipMode() {
+  stopHover()
+  $('.timing').hidden = clickFlip.checked
+  const action = clickFlip.checked ? 'Click' : 'Hover'
+  $('#hintText').textContent = touch.matches ? 'Tap a card to reveal its answer.' :
+    action+' to reveal. Click left for Again or right for Good.'
+  $('#guideReveal').textContent = revealInstructions()
+  const intro = $('.welcome p')
+  if (intro && !ankiDeck) intro.textContent = revealInstructions()
+}
+
+$('.revealMode').onchange = event => {
+  try { localStorage.setItem(flipKey,event.target.value) } catch {}
+  updateFlipMode()
+}
+touch.addEventListener('change',updateFlipMode)
+updateFlipMode()
 resetView()

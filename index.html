@@ -109,7 +109,7 @@
   <dialog id="guide" aria-labelledby="guideTitle">
     <button class="close" aria-label="Close" autofocus><i data-icon="x"></i></button>
     <h2 id="guideTitle">How to review</h2>
-    <p>Start with any word. Hover to see the answer. Click the left half for Again or the right half for Good. On a touch screen, tap a word and choose a grade.</p>
+    <p id="guideReveal"></p>
     <dl>
       <div><dt>Reveal by position</dt><dd><kbd>QWE</kbd> <kbd>ASD</kbd> <kbd>ZXC</kbd></dd></div>
       <div><dt>Again</dt><dd><kbd>1</kbd></dd></div>
@@ -131,6 +131,13 @@
     <h2 id="optionsTitle">Review settings</h2>
     <label>Play the word on reveal<input id="autoplay" type="checkbox" role="switch"></label>
     <label>Reduce motion<input id="calm" type="checkbox" role="switch"></label>
+    <div class="revealMode" role="radiogroup" aria-labelledby="revealLabel">
+      <span id="revealLabel">Flip cards</span>
+      <div>
+        <label><input type="radio" name="flip" value="hover" checked><span>Hover</span></label>
+        <label><input id="clickFlip" type="radio" name="flip" value="click"><span>Click</span></label>
+      </div>
+    </div>
     <div class="timing">
       <label for="delay">Hover delay</label>
       <input id="delay" type="range" min="0" max="1000" value="100">

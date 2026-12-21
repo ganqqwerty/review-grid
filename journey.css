@@ -278,3 +278,11 @@ h3 {font-size:18px; margin-bottom:2px}
 .demoLinks a:hover {background:#e4dcff}
 @media(min-width:761px) {.tips {padding-bottom:4px}}
 @media(max-width:760px) {.archive {padding-top:48px}}
+
+.revealMode {display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 0; border-top:1px solid var(--line); font-weight:500; font-size:15px}
+.revealMode > div {display:flex; background:#f0eff8; border-radius:11px; padding:4px}
+.revealMode label {position:relative; border:0; padding:0}
+.revealMode input {position:absolute; inset:0; margin:0; opacity:0}
+.revealMode label span {min-width:70px; text-align:center; border-radius:8px; padding:8px; color:var(--muted); font-size:14px; font-weight:650}
+.revealMode input:checked + span {background:white; color:var(--violet); box-shadow:0 1px 4px #27204420}
+.revealMode input:focus-visible + span {outline:3px solid #8d76fb}
